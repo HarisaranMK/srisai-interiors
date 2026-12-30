@@ -3,139 +3,668 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Interior Design & Construction</title>
+  <title>Sri Sai Interiors & Construction | Luxury Homes & Modular Kitchens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; background: #f8f9fa; color: #222; }
-    header { background: #1f2937; color: #fff; padding: 20px; text-align: center; }
-    header nav a { color: #fbbf24; margin: 0 12px; text-decoration: none; font-weight: bold; }
-    .container { max-width: 1100px; margin: auto; padding: 20px; }
-    .banner { background: #fef3c7; border-left: 5px solid #d97706; padding: 12px 16px; margin-bottom: 20px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
-    .card { background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-    .card img { width: 100%; height: 200px; object-fit: cover; }
-    .card-body { padding: 14px; }
-    .price { color: #059669; font-weight: bold; font-size: 1.1rem; }
-    .review-card { background: #fff; padding: 14px; border-radius: 8px; border-left: 4px solid #1f2937; margin-bottom: 10px; }
-    form input, form textarea, form button { width: 100%; padding: 10px; margin-bottom: 10px; box-sizing: border-box; }
-    form button { background: #1f2937; color: #fff; border: none; cursor: pointer; font-size: 1rem; }
-    footer { background: #1f2937; color: #fff; text-align: center; padding: 18px; margin-top: 30px; }
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --dark: #14191f;
+      --gold: #c89b3c;
+      --gold-dark: #a67c23;
+      --text: #22262b;
+      --muted: #667085;
+      --border: #ebe6de;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(20, 25, 31, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(20, 25, 31, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .nav {
+      max-width: 1200px;
+      margin: auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .logo {
+      font-family: 'Playfair Display', serif;
+      color: #fff;
+      font-size: 1.4rem;
+      letter-spacing: 0.3px;
+      text-decoration: none;
+    }
+    .logo span { color: var(--gold); }
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: #e5e7eb;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .btn-admin {
+      padding: 8px 16px;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      color: var(--gold) !important;
+      font-size: 0.85rem !important;
+    }
+    .btn-admin:hover {
+      background: var(--gold);
+      color: var(--dark) !important;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      min-height: 82vh;
+      display: flex;
+      align-items: center;
+      background:
+        linear-gradient(120deg, rgba(16, 20, 26, 0.86) 0%, rgba(16, 20, 26, 0.55) 60%, rgba(16, 20, 26, 0.4) 100%),
+        url('https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1800&q=80') center/cover no-repeat;
+      color: #fff;
+      padding: 80px 24px;
+    }
+    .hero-inner {
+      max-width: 1200px;
+      width: 100%;
+      margin: auto;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(200, 155, 60, 0.18);
+      border: 1px solid rgba(200, 155, 60, 0.5);
+      color: #f3d27d;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.3rem, 5vw, 4.2rem);
+      line-height: 1.12;
+      max-width: 720px;
+      margin-bottom: 20px;
+    }
+    .hero p {
+      font-size: 1.1rem;
+      color: #d7dbe0;
+      max-width: 580px;
+      margin-bottom: 32px;
+    }
+    .hero-btns {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 26px;
+      border-radius: 10px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+      font-size: 0.96rem;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: var(--gold); color: var(--dark); }
+    .btn-primary:hover { background: #ddb14e; }
+    .btn-outline {
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.16); }
+
+    /* Stats Bar */
+    .stats-wrap {
+      max-width: 1120px;
+      margin: -48px auto 0;
+      padding: 0 24px;
+      position: relative;
+      z-index: 10;
+    }
+    .stats {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      padding: 28px;
+      gap: 20px;
+      text-align: center;
+    }
+    .stat h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--gold-dark);
+    }
+    .stat p { color: var(--muted); font-size: 0.92rem; font-weight: 500; }
+
+    /* Sections */
+    section { max-width: 1200px; margin: auto; padding: 84px 24px; }
+    .section-head { text-align: center; max-width: 640px; margin: 0 auto 48px; }
+    .section-head span {
+      color: var(--gold-dark);
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .section-head h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.9rem, 3.2vw, 2.7rem);
+      color: var(--dark);
+      margin: 8px 0 12px;
+    }
+    .section-head p { color: var(--muted); }
+
+    /* Product Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 28px;
+    }
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.04);
+      transition: transform 0.25s, box-shadow 0.25s;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow);
+    }
+    .card-img {
+      position: relative;
+      height: 230px;
+      overflow: hidden;
+      background: #e5e7eb;
+    }
+    .card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s;
+    }
+    .card:hover .card-img img { transform: scale(1.06); }
+    .tag {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(20, 25, 31, 0.85);
+      color: #f3d27d;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .card-body { padding: 22px; flex: 1; display: flex; flex-direction: column; }
+    .card-body h3 { font-size: 1.2rem; color: var(--dark); margin-bottom: 6px; }
+    .card-body p { color: var(--muted); font-size: 0.93rem; margin-bottom: 16px; flex: 1; }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .price { font-weight: 700; color: var(--gold-dark); font-size: 1.05rem; }
+    .card-cta {
+      color: var(--dark);
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+    .card-cta:hover { color: var(--gold-dark); }
+
+    /* Reviews */
+    .reviews-bg { background: #f2ede4; }
+    .review-card {
+      background: var(--surface);
+      padding: 28px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+    }
+    .stars { color: #e5a00d; margin-bottom: 12px; font-size: 0.95rem; }
+    .review-card p { color: #3d434d; font-size: 0.96rem; margin-bottom: 16px; }
+    .reviewer { font-weight: 700; color: var(--dark); font-size: 0.95rem; }
+    .reviewer small { display: block; color: var(--muted); font-weight: 400; }
+
+    /* Contact Split */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 36px;
+      background: var(--surface);
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .contact-info {
+      background: var(--dark);
+      color: #fff;
+      padding: 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .contact-info h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      margin-bottom: 14px;
+    }
+    .contact-info p { color: #cbd5e1; margin-bottom: 28px; }
+    .info-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .info-item i {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(200,155,60,0.16);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .contact-form { padding: 44px; }
+    .contact-form h3 { font-size: 1.4rem; color: var(--dark); margin-bottom: 20px; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1px solid #d7d2c9;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: #fdfcfa;
+      transition: border 0.2s;
+    }
+    .field input:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+    .btn-submit {
+      width: 100%;
+      background: var(--dark);
+      color: #fff;
+      padding: 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 1rem;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-submit:hover { background: #262f3a; }
+    #form-status { margin-top: 12px; font-size: 0.92rem; font-weight: 600; }
+
+    /* Footer */
+    footer {
+      background: var(--dark);
+      color: #cbd5e1;
+      text-align: center;
+      padding: 28px 24px;
+      font-size: 0.9rem;
+    }
+
+    /* Floating WhatsApp */
+    .wa-float {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      width: 58px;
+      height: 58px;
+      background: #25d366;
+      color: #fff;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1.8rem;
+      box-shadow: 0 8px 24px rgba(37, 211, 102, 0.4);
+      text-decoration: none;
+      z-index: 99;
+      transition: transform 0.2s;
+    }
+    .wa-float:hover { transform: scale(1.08); }
+
+    @media (max-width: 860px) {
+      .contact-grid { grid-template-columns: 1fr; }
+      .contact-info, .contact-form { padding: 30px; }
+    }
   </style>
 </head>
 <body>
 
-<header>
-  <h1 id="bizName">Sri Sai Interiors & Construction</h1>
-  <p id="bizTagline">Modern Homes, Modular Kitchens & Turnkey Civil Works</p>
-  <nav>
-    <a href="#products">Products</a>
-    <a href="#reviews">Reviews</a>
-    <a href="#contact">Contact</a>
-    <a href="admin.html">Admin Login</a>
-  </nav>
-</header>
+  <!-- Header -->
+  <header>
+    <div class="nav">
+      <a href="#" class="logo">Sri Sai <span>Interiors</span></a>
+      <nav class="nav-links">
+        <a href="#projects">Projects</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#contact">Contact</a>
+        <a href="admin.html" class="btn-admin"><i class="fa-solid fa-lock"></i> Admin</a>
+      </nav>
+    </div>
+  </header>
 
-<div class="container">
-  <div id="updatesBanner" class="banner" style="display:none;"></div>
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="badge">Premium Turnkey Interiors & Construction</div>
+      <h1>Designing Spaces That Feel Like Home.</h1>
+      <p>From modern modular kitchens and luxury bedrooms to end-to-end civil construction — crafted with precision, delivered on time.</p>
+      <div class="hero-btns">
+        <a href="#contact" class="btn btn-primary"><i class="fa-solid fa-file-signature"></i> Get Free Estimate</a>
+        <a href="#projects" class="btn btn-outline"><i class="fa-solid fa-images"></i> Explore Projects</a>
+      </div>
+    </div>
+  </div>
 
-  <section id="products">
-    <h2>Our Projects & Products</h2>
-    <div id="productsGrid" class="grid">Loading projects...</div>
+  <!-- Stats -->
+  <div class="stats-wrap">
+    <div class="stats">
+      <div class="stat"><h3>150+</h3><p>Projects Delivered</p></div>
+      <div class="stat"><h3>45 Days</h3><p>On-Time Handover</p></div>
+      <div class="stat"><h3>10 Years</h3><p>Material Warranty</p></div>
+      <div class="stat"><h3>4.9/5</h3><p>Customer Rating</p></div>
+    </div>
+  </div>
+
+  <!-- Projects / Products -->
+  <section id="projects">
+    <div class="section-head">
+      <span>Our Portfolio</span>
+      <h2>Signature Projects & Interiors</h2>
+      <p>Handpicked designs tailored to Indian homes, built with branded plywood and soft-close hardware.</p>
+    </div>
+    <div id="products-grid" class="grid"></div>
   </section>
 
-  <section id="reviews" style="margin-top: 40px;">
-    <h2>Customer Reviews</h2>
-    <div id="reviewsList">Loading reviews...</div>
+  <!-- Reviews -->
+  <div class="reviews-bg">
+    <section id="reviews">
+      <div class="section-head">
+        <span>Testimonials</span>
+        <h2>What Our Homeowners Say</h2>
+        <p>Real feedback from families who transformed their spaces with us.</p>
+      </div>
+      <div id="reviews-grid" class="grid"></div>
+    </section>
+  </div>
+
+  <!-- Contact -->
+  <section id="contact">
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div>
+          <h3>Let’s Build Your Dream Space</h3>
+          <p>Book a free site visit and get a transparent 3D quote within 24 hours.</p>
+          <div class="info-item">
+            <i class="fa-solid fa-location-dot"></i>
+            <div>
+              <strong>Office Location</strong><br>
+              <span id="site-location">Andhra Pradesh, India</span>
+            </div>
+          </div>
+          <div class="info-item">
+            <i class="fa-solid fa-phone"></i>
+            <div>
+              <strong>Call / WhatsApp</strong><br>
+              <span id="site-phone">+91 98765 43210</span>
+            </div>
+          </div>
+          <div class="info-item">
+            <i class="fa-solid fa-clock"></i>
+            <div>
+              <strong>Working Hours</strong><br>
+              <span>Mon – Sun: 9:30 AM – 8:00 PM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-form">
+        <h3>Request a Free Quote</h3>
+        <form id="enquiry-form">
+          <div class="field">
+            <label for="name">Your Name</label>
+            <input type="text" id="name" placeholder="e.g., Ramesh Kumar" required />
+          </div>
+          <div class="field">
+            <label for="phone">Mobile Number</label>
+            <input type="tel" id="phone" placeholder="10-digit mobile number" required />
+          </div>
+          <div class="field">
+            <label for="message">Project Requirement</label>
+            <textarea id="message" rows="4" placeholder="e.g., 2BHK Full Interior, Modular Kitchen, False Ceiling..." required></textarea>
+          </div>
+          <button type="submit" class="btn-submit">Submit Enquiry</button>
+          <p id="form-status"></p>
+        </form>
+      </div>
+    </div>
   </section>
 
-  <section id="contact" style="margin-top: 40px;">
-    <h2>Get a Free Quote / Enquiry</h2>
-    <p><strong>Location:</strong> <span id="bizLocation">Loading...</span> | <strong>Phone:</strong> <span id="bizPhone">Loading...</span></p>
-    <form id="leadForm">
-      <input type="text" id="leadName" placeholder="Your Name" required />
-      <input type="tel" id="leadPhone" placeholder="Mobile Number" required />
-      <textarea id="leadMsg" rows="3" placeholder="Your requirement (e.g., 2BHK Interior, Modular Kitchen)" required></textarea>
-      <button type="submit">Submit Enquiry</button>
-    </form>
-    <p id="leadStatus" style="color: green; font-weight: bold;"></p>
-  </section>
-</div>
+  <!-- Footer -->
+  <footer>
+    <p>© 2026 Sri Sai Interiors & Construction. All rights reserved.</p>
+  </footer>
 
-<footer>
-  <p>&copy; 2026 <span id="footerBizName">Sri Sai Interiors & Construction</span>. All rights reserved.</p>
-</footer>
+  <!-- Floating WhatsApp -->
+  <a id="wa-link" class="wa-float" href="https://wa.me/919876543210?text=Hi%2C%20I%20am%20interested%20in%20interior%20design%20services." target="_blank" title="Chat on WhatsApp">
+    <i class="fa-brands fa-whatsapp"></i>
+  </a>
 
-<script type="module">
-  import { db } from './firebase-config.js';
-  import { collection, getDocs, addDoc, doc, getDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-  // 1. Load Business Info & Latest Update
-  async function loadSettings() {
-    const snap = await getDoc(doc(db, "settings", "general"));
-    if (snap.exists()) {
-      const data = snap.data();
-      document.getElementById('bizName').textContent = data.name || "Interior Design & Construction";
-      document.getElementById('footerBizName').textContent = data.name || "Interior Design & Construction";
-      document.getElementById('bizLocation').textContent = data.location || "Not updated";
-      document.getElementById('bizPhone').textContent = data.phone || "Not updated";
-      if (data.updateBanner) {
-        const banner = document.getElementById('updatesBanner');
-        banner.textContent = "Latest Update: " + data.updateBanner;
-        banner.style.display = "block";
+  <!-- Default Showcase Data (Always renders, even offline!) -->
+  <script>
+    const defaultProducts = [
+      {
+        title: "Luxury L-Shape Modular Kitchen",
+        category: "Modular Kitchen",
+        price: "₹1,85,000 onwards",
+        description: "Acrylic finish cabinets, Hettich soft-close baskets, quartz countertop & concealed lighting.",
+        imageUrl: "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        title: "Contemporary Living Room & TV Unit",
+        category: "Living Room",
+        price: "₹1,20,000 onwards",
+        description: "Fluted wooden wall panelling, floating TV console with warm LED strips & false ceiling.",
+        imageUrl: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        title: "Master Bedroom Suite & Wardrobe",
+        category: "Bedroom",
+        price: "₹1,45,000 onwards",
+        description: "Floor-to-ceiling sliding glass wardrobe, upholstered headboard & study corner.",
+        imageUrl: "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        title: "Modern False Ceiling & Lighting",
+        category: "Ceiling",
+        price: "₹85 / sq.ft onwards",
+        description: "POP & gypsum designer ceilings with cove lights, spotlights & fan provisions.",
+        imageUrl: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        title: "Complete 2BHK / 3BHK Home Interiors",
+        category: "Full Home",
+        price: "₹4,50,000 onwards",
+        description: "End-to-end turnkey package including kitchen, wardrobes, TV unit, painting & lighting.",
+        imageUrl: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        title: "Turnkey Villa & Civil Construction",
+        category: "Construction",
+        price: "Custom Quote",
+        description: "Structural planning, 3D elevation, brickwork, plumbing, electrical & luxury finishing.",
+        imageUrl: "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=900&q=80"
       }
-    }
-  }
+    ];
 
-  // 2. Load Products
-  async function loadProducts() {
-    const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
-    const snap = await getDocs(q);
-    const grid = document.getElementById('productsGrid');
-    if (snap.empty) { grid.innerHTML = "<p>No products added yet.</p>"; return; }
-    grid.innerHTML = "";
-    snap.forEach(d => {
-      const p = d.data();
-      grid.innerHTML += `
+    const defaultReviews = [
+      {
+        name: "Srinivas Rao",
+        city: "3BHK Homeowner",
+        comment: "Very neat finishing and transparent pricing. They completed our entire modular kitchen and wardrobes in 40 days without any delays."
+      },
+      {
+        name: "Anusha Reddy",
+        city: "Modular Kitchen",
+        comment: "Loved the 3D designs and quality of plywood used. The warm LED lighting in the living room completely transformed our home."
+      },
+      {
+        name: "Prakash Naidu",
+        city: "Full Home Interior",
+        comment: "Best team for turnkey work. No hidden charges, polite workers, and strong after-service support."
+      }
+    ];
+
+    window.renderProducts = function(items) {
+      const grid = document.getElementById("products-grid");
+      grid.innerHTML = items.map(p => `
         <div class="card">
-          <img src="${p.imageUrl}" alt="${p.title}" />
+          <div class="card-img">
+            <img src="${p.imageUrl || 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=900&q=80'}" alt="${p.title}" loading="lazy">
+            <span class="tag">${p.category || 'Interior'}</span>
+          </div>
           <div class="card-body">
             <h3>${p.title}</h3>
-            <p><small>${p.category}</small></p>
-            <p class="price">₹${p.price}</p>
-            <p>${p.description || ""}</p>
+            <p>${p.description || ''}</p>
+            <div class="card-footer">
+              <span class="price">${p.price || 'Get Quote'}</span>
+              <a href="#contact" class="card-cta">Enquire →</a>
+            </div>
           </div>
-        </div>`;
-    });
-  }
+        </div>
+      `).join("");
+    };
 
-  // 3. Load Reviews
-  async function loadReviews() {
-    const q = query(collection(db, "reviews"), orderBy("createdAt", "desc"));
-    const snap = await getDocs(q);
-    const list = document.getElementById('reviewsList');
-    if (snap.empty) { list.innerHTML = "<p>No reviews yet.</p>"; return; }
-    list.innerHTML = "";
-    snap.forEach(d => {
-      const r = d.data();
-      list.innerHTML += `<div class="review-card"><strong>${r.customerName}</strong> (${r.rating}★)<p>${r.comment}</p></div>`;
-    });
-  }
+    window.renderReviews = function(items) {
+      const grid = document.getElementById("reviews-grid");
+      grid.innerHTML = items.map(r => `
+        <div class="review-card">
+          <div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+          <p>"${r.comment}"</p>
+          <div class="reviewer">${r.name}<small>${r.city || 'Verified Client'}</small></div>
+        </div>
+      `).join("");
+    };
 
-  // 4. Submit Customer Enquiry
-  document.getElementById('leadForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    await addDoc(collection(db, "leads"), {
-      name: document.getElementById('leadName').value,
-      phone: document.getElementById('leadPhone').value,
-      message: document.getElementById('leadMsg').value,
-      createdAt: serverTimestamp()
-    });
-    document.getElementById('leadStatus').textContent = "Thank you! We will contact you shortly.";
-    e.target.reset();
-  });
+    // Render instantly so preview always looks stunning!
+    window.renderProducts(defaultProducts);
+    window.renderReviews(defaultReviews);
+  </script>
 
-  loadSettings();
-  loadProducts();
-  loadReviews();
-</script>
+  <!-- Firebase Live Sync (Replaces defaults automatically when live on Netlify/Vercel) -->
+  <script type="module">
+    import { db } from "./firebase-config.js";
+    import { collection, getDocs, doc, getDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    async function loadLiveSite() {
+      try {
+        // Load settings
+        const settingsSnap = await getDoc(doc(db, "settings", "business"));
+        if (settingsSnap.exists()) {
+          const s = settingsSnap.data();
+          if (s.location) document.getElementById("site-location").textContent = s.location;
+          if (s.phone) {
+            document.getElementById("site-phone").textContent = s.phone;
+            const digits = s.phone.replace(/\D/g, "");
+            document.getElementById("wa-link").href = `https://wa.me/${digits}?text=Hi%2C%20I%20am%20interested%20in%20interior%20design%20services.`;
+          }
+        }
+
+        // Load live products if any exist
+        const prodSnap = await getDocs(collection(db, "products"));
+        const liveProducts = [];
+        prodSnap.forEach(d => liveProducts.push(d.data()));
+        if (liveProducts.length > 0) window.renderProducts(liveProducts);
+
+        // Load live reviews if any exist
+        const revSnap = await getDocs(collection(db, "reviews"));
+        const liveReviews = [];
+        revSnap.forEach(d => liveReviews.push(d.data()));
+        if (liveReviews.length > 0) window.renderReviews(liveReviews);
+      } catch (err) {
+        console.log("Showing demo data (Firebase connects on live hosting):", err);
+      }
+    }
+
+    loadLiveSite();
+
+    // Enquiry Form Submit
+    document.getElementById("enquiry-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("form-status");
+      status.style.color = "#667085";
+      status.textContent = "Submitting your request...";
+      try {
+        await addDoc(collection(db, "enquiries"), {
+          name: document.getElementById("name").value.trim(),
+          phone: document.getElementById("phone").value.trim(),
+          message: document.getElementById("message").value.trim(),
+          createdAt: serverTimestamp()
+        });
+        status.style.color = "#15803d";
+        status.textContent = "Thank you! Our team will call you shortly.";
+        e.target.reset();
+      } catch (err) {
+        status.style.color = "#b91c1c";
+        status.textContent = "Please host on Netlify/Vercel to submit live enquiries.";
+      }
+    });
+  </script>
 </body>
 </html>

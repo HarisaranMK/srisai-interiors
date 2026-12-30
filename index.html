@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interior Design & Construction</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f8f9fa; color: #222; }
+    header { background: #1f2937; color: #fff; padding: 20px; text-align: center; }
+    header nav a { color: #fbbf24; margin: 0 12px; text-decoration: none; font-weight: bold; }
+    .container { max-width: 1100px; margin: auto; padding: 20px; }
+    .banner { background: #fef3c7; border-left: 5px solid #d97706; padding: 12px 16px; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .card { background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .card img { width: 100%; height: 200px; object-fit: cover; }
+    .card-body { padding: 14px; }
+    .price { color: #059669; font-weight: bold; font-size: 1.1rem; }
+    .review-card { background: #fff; padding: 14px; border-radius: 8px; border-left: 4px solid #1f2937; margin-bottom: 10px; }
+    form input, form textarea, form button { width: 100%; padding: 10px; margin-bottom: 10px; box-sizing: border-box; }
+    form button { background: #1f2937; color: #fff; border: none; cursor: pointer; font-size: 1rem; }
+    footer { background: #1f2937; color: #fff; text-align: center; padding: 18px; margin-top: 30px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 id="bizName">Sri Sai Interiors & Construction</h1>
+  <p id="bizTagline">Modern Homes, Modular Kitchens & Turnkey Civil Works</p>
+  <nav>
+    <a href="#products">Products</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#contact">Contact</a>
+    <a href="admin.html">Admin Login</a>
+  </nav>
+</header>
+
+<div class="container">
+  <div id="updatesBanner" class="banner" style="display:none;"></div>
+
+  <section id="products">
+    <h2>Our Projects & Products</h2>
+    <div id="productsGrid" class="grid">Loading projects...</div>
+  </section>
+
+  <section id="reviews" style="margin-top: 40px;">
+    <h2>Customer Reviews</h2>
+    <div id="reviewsList">Loading reviews...</div>
+  </section>
+
+  <section id="contact" style="margin-top: 40px;">
+    <h2>Get a Free Quote / Enquiry</h2>
+    <p><strong>Location:</strong> <span id="bizLocation">Loading...</span> | <strong>Phone:</strong> <span id="bizPhone">Loading...</span></p>
+    <form id="leadForm">
+      <input type="text" id="leadName" placeholder="Your Name" required />
+      <input type="tel" id="leadPhone" placeholder="Mobile Number" required />
+      <textarea id="leadMsg" rows="3" placeholder="Your requirement (e.g., 2BHK Interior, Modular Kitchen)" required></textarea>
+      <button type="submit">Submit Enquiry</button>
+    </form>
+    <p id="leadStatus" style="color: green; font-weight: bold;"></p>
+  </section>
+</div>
+
+<footer>
+  <p>&copy; 2026 <span id="footerBizName">Sri Sai Interiors & Construction</span>. All rights reserved.</p>
+</footer>
+
+<script type="module">
+  import { db } from './firebase-config.js';
+  import { collection, getDocs, addDoc, doc, getDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  // 1. Load Business Info & Latest Update
+  async function loadSettings() {
+    const snap = await getDoc(doc(db, "settings", "general"));
+    if (snap.exists()) {
+      const data = snap.data();
+      document.getElementById('bizName').textContent = data.name || "Interior Design & Construction";
+      document.getElementById('footerBizName').textContent = data.name || "Interior Design & Construction";
+      document.getElementById('bizLocation').textContent = data.location || "Not updated";
+      document.getElementById('bizPhone').textContent = data.phone || "Not updated";
+      if (data.updateBanner) {
+        const banner = document.getElementById('updatesBanner');
+        banner.textContent = "Latest Update: " + data.updateBanner;
+        banner.style.display = "block";
+      }
+    }
+  }
+
+  // 2. Load Products
+  async function loadProducts() {
+    const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
+    const snap = await getDocs(q);
+    const grid = document.getElementById('productsGrid');
+    if (snap.empty) { grid.innerHTML = "<p>No products added yet.</p>"; return; }
+    grid.innerHTML = "";
+    snap.forEach(d => {
+      const p = d.data();
+      grid.innerHTML += `
+        <div class="card">
+          <img src="${p.imageUrl}" alt="${p.title}" />
+          <div class="card-body">
+            <h3>${p.title}</h3>
+            <p><small>${p.category}</small></p>
+            <p class="price">₹${p.price}</p>
+            <p>${p.description || ""}</p>
+          </div>
+        </div>`;
+    });
+  }
+
+  // 3. Load Reviews
+  async function loadReviews() {
+    const q = query(collection(db, "reviews"), orderBy("createdAt", "desc"));
+    const snap = await getDocs(q);
+    const list = document.getElementById('reviewsList');
+    if (snap.empty) { list.innerHTML = "<p>No reviews yet.</p>"; return; }
+    list.innerHTML = "";
+    snap.forEach(d => {
+      const r = d.data();
+      list.innerHTML += `<div class="review-card"><strong>${r.customerName}</strong> (${r.rating}★)<p>${r.comment}</p></div>`;
+    });
+  }
+
+  // 4. Submit Customer Enquiry
+  document.getElementById('leadForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await addDoc(collection(db, "leads"), {
+      name: document.getElementById('leadName').value,
+      phone: document.getElementById('leadPhone').value,
+      message: document.getElementById('leadMsg').value,
+      createdAt: serverTimestamp()
+    });
+    document.getElementById('leadStatus').textContent = "Thank you! We will contact you shortly.";
+    e.target.reset();
+  });
+
+  loadSettings();
+  loadProducts();
+  loadReviews();
+</script>
+</body>
+</html>

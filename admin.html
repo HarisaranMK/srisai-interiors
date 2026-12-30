@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f3f4f6; margin: 0; padding: 20px; }
+    .box { background: #fff; padding: 20px; border-radius: 8px; max-width: 900px; margin: 0 auto 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+    input, textarea, select, button { width: 100%; padding: 10px; margin-bottom: 10px; box-sizing: border-box; }
+    button { background: #1f2937; color: #fff; border: none; cursor: pointer; font-weight: bold; }
+    .danger { background: #dc2626; width: auto; padding: 6px 12px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    .item-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding: 8px 0; }
+  </style>
+</head>
+<body>
+
+<div id="loginBox" class="box">
+  <h2>Owner Admin Login</h2>
+  <form id="loginForm">
+    <input type="email" id="email" placeholder="Admin Email" required />
+    <input type="password" id="password" placeholder="Password" required />
+    <button type="submit">Login</button>
+  </form>
+  <p id="loginError" style="color:red;"></p>
+</div>
+
+<div id="dashboard" style="display:none;">
+  <div class="box" style="display:flex; justify-content:space-between; align-items:center;">
+    <h2>Admin Dashboard</h2>
+    <button id="logoutBtn" style="width:auto; background:#dc2626;">Logout</button>
+  </div>
+
+  <!-- 1. Update Business Details & Offers -->
+  <div class="box">
+    <h3>1. Business Info & Latest Update</h3>
+    <form id="settingsForm">
+      <input type="text" id="setBizName" placeholder="Business Name" required />
+      <input type="text" id="setLocation" placeholder="Business Location / Address" required />
+      <input type="text" id="setPhone" placeholder="Phone Number" required />
+      <input type="text" id="setUpdate" placeholder="Latest Update / Offer Banner (Optional)" />
+      <button type="submit">Save Business Info</button>
+    </form>
+  </div>
+
+  <!-- 2. Add New Product with Cloudinary Photo -->
+  <div class="box">
+    <h3>2. Add New Product / Project</h3>
+    <form id="productForm">
+      <input type="text" id="prodTitle" placeholder="Product Name (e.g., Modular Kitchen)" required />
+      <select id="prodCategory">
+        <option>Modular Kitchen</option>
+        <option>Living Room</option>
+        <option>Bedroom Interior</option>
+        <option>Construction / Civil Work</option>
+      </select>
+      <input type="text" id="prodPrice" placeholder="Price (e.g., 1,50,000)" required />
+      <textarea id="prodDesc" placeholder="Short description"></textarea>
+      <input type="file" id="prodImage" accept="image/*" required />
+      <button type="submit" id="prodBtn">Upload & Save Product</button>
+    </form>
+    <h4>Existing Products</h4>
+    <div id="adminProducts"></div>
+  </div>
+
+  <!-- 3. Add Customer Review -->
+  <div class="box">
+    <h3>3. Add Customer Review</h3>
+    <form id="reviewForm">
+      <input type="text" id="revName" placeholder="Customer Name" required />
+      <input type="number" id="revRating" min="1" max="5" value="5" required />
+      <textarea id="revComment" placeholder="Customer feedback" required></textarea>
+      <button type="submit">Add Review</button>
+    </form>
+  </div>
+
+  <!-- 4. Customer Leads Table -->
+  <div class="box">
+    <h3>4. Customer Enquiries / Leads</h3>
+    <table>
+      <thead><tr><th>Name</th><th>Phone</th><th>Requirement</th><th>Action</th></tr></thead>
+      <tbody id="leadsTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<script type="module">
+  import { auth, db, CLOUDINARY_CLOUD_NAME, CLOUDINARY_UPLOAD_PRESET } from './firebase-config.js';
+  import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { collection, addDoc, getDocs, deleteDoc, doc, setDoc, getDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  // Auth State
+  onAuthStateChanged(auth, user => {
+    document.getElementById('loginBox').style.display = user ? 'none' : 'block';
+    document.getElementById('dashboard').style.display = user ? 'block' : 'none';
+    if (user) loadAllAdminData();
+  });
+
+  // Login & Logout
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await signInWithEmailAndPassword(auth, document.getElementById('email').value, document.getElementById('password').value);
+    } catch (err) {
+      document.getElementById('loginError').textContent = "Invalid email or password.";
+    }
+  });
+  document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
+
+  // Upload to Cloudinary helper
+  async function uploadImageToCloudinary(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+      method: 'POST', body: formData
+    });
+    const data = await res.json();
+    return data.secure_url;
+  }
+
+  // Save Business Settings
+  document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await setDoc(doc(db, "settings", "general"), {
+      name: document.getElementById('setBizName').value,
+      location: document.getElementById('setLocation').value,
+      phone: document.getElementById('setPhone').value,
+      updateBanner: document.getElementById('setUpdate').value
+    });
+    alert("Business details updated!");
+  });
+
+  // Add Product
+  document.getElementById('productForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('prodBtn');
+    btn.textContent = "Uploading image...";
+    const file = document.getElementById('prodImage').files[0];
+    const imageUrl = await uploadImageToCloudinary(file);
+    await addDoc(collection(db, "products"), {
+      title: document.getElementById('prodTitle').value,
+      category: document.getElementById('prodCategory').value,
+      price: document.getElementById('prodPrice').value,
+      description: document.getElementById('prodDesc').value,
+      imageUrl,
+      createdAt: serverTimestamp()
+    });
+    btn.textContent = "Upload & Save Product";
+    e.target.reset();
+    alert("Product added!");
+    loadProducts();
+  });
+
+  // Add Review
+  document.getElementById('reviewForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await addDoc(collection(db, "reviews"), {
+      customerName: document.getElementById('revName').value,
+      rating: document.getElementById('revRating').value,
+      comment: document.getElementById('revComment').value,
+      createdAt: serverTimestamp()
+    });
+    e.target.reset();
+    alert("Review added!");
+  });
+
+  // Load All Admin Data
+  async function loadAllAdminData() {
+    const snap = await getDoc(doc(db, "settings", "general"));
+    if (snap.exists()) {
+      const d = snap.data();
+      document.getElementById('setBizName').value = d.name || "";
+      document.getElementById('setLocation').value = d.location || "";
+      document.getElementById('setPhone').value = d.phone || "";
+      document.getElementById('setUpdate').value = d.updateBanner || "";
+    }
+    loadProducts();
+    loadLeads();
+  }
+
+  async function loadProducts() {
+    const snap = await getDocs(query(collection(db, "products"), orderBy("createdAt", "desc")));
+    const div = document.getElementById('adminProducts');
+    div.innerHTML = "";
+    snap.forEach(docSnap => {
+      const p = docSnap.data();
+      div.innerHTML += `<div class="item-row"><span>${p.title} - ₹${p.price}</span><button class="danger" onclick="deleteItem('products','${docSnap.id}')">Delete</button></div>`;
+    });
+  }
+
+  async function loadLeads() {
+    const snap = await getDocs(query(collection(db, "leads"), orderBy("createdAt", "desc")));
+    const tbody = document.getElementById('leadsTable');
+    tbody.innerHTML = "";
+    snap.forEach(docSnap => {
+      const l = docSnap.data();
+      tbody.innerHTML += `<tr><td>${l.name}</td><td>${l.phone}</td><td>${l.message}</td><td><button class="danger" onclick="deleteItem('leads','${docSnap.id}')">Delete</button></td></tr>`;
+    });
+  }
+
+  window.deleteItem = async (col, id) => {
+    if (confirm("Delete this item?")) {
+      await deleteDoc(doc(db, col, id));
+      if (col === 'products') loadProducts();
+      if (col === 'leads') loadLeads();
+    }
+  };
+</script>
+</body>
+</html>

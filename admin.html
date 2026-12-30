@@ -3,211 +3,684 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Dashboard</title>
+  <title>Admin Dashboard | Sri Sai Interiors</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
-    body { font-family: Arial, sans-serif; background: #f3f4f6; margin: 0; padding: 20px; }
-    .box { background: #fff; padding: 20px; border-radius: 8px; max-width: 900px; margin: 0 auto 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
-    input, textarea, select, button { width: 100%; padding: 10px; margin-bottom: 10px; box-sizing: border-box; }
-    button { background: #1f2937; color: #fff; border: none; cursor: pointer; font-weight: bold; }
-    .danger { background: #dc2626; width: auto; padding: 6px 12px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-    .item-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding: 8px 0; }
+    :root {
+      --bg: #f5f2ed;
+      --surface: #ffffff;
+      --dark: #14191f;
+      --dark-soft: #1f2630;
+      --gold: #c89b3c;
+      --gold-dark: #a67c23;
+      --text: #22262b;
+      --muted: #667085;
+      --border: #e6e0d6;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --radius: 14px;
+      --shadow: 0 10px 28px rgba(20, 25, 31, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Login View */
+    #login-view {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        linear-gradient(135deg, rgba(20, 25, 31, 0.94), rgba(20, 25, 31, 0.85)),
+        url('https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 40px 32px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+    .login-card .brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.7rem;
+      color: var(--dark);
+      margin-bottom: 6px;
+    }
+    .login-card .brand span { color: var(--gold-dark); }
+    .login-card p { color: var(--muted); font-size: 0.92rem; margin-bottom: 28px; }
+    .field { text-align: left; margin-bottom: 16px; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--dark); }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d5cfc5;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: #fdfcfa;
+      transition: border 0.2s;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--gold); color: var(--dark); width: 100%; }
+    .btn-primary:hover { background: #ddb14e; }
+    .btn-dark { background: var(--dark); color: #fff; }
+    .btn-dark:hover { background: #262f3a; }
+    .btn-danger { background: #fee2e2; color: var(--danger); padding: 8px 12px; font-size: 0.82rem; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-wa { background: #dcfce7; color: #15803d; padding: 7px 12px; font-size: 0.82rem; text-decoration: none; border-radius: 8px; font-weight: 600; }
+    #login-error { color: var(--danger); font-size: 0.88rem; margin-top: 12px; font-weight: 500; }
+    .back-link { display: inline-block; margin-top: 18px; color: var(--muted); font-size: 0.86rem; text-decoration: none; }
+    .back-link:hover { color: var(--dark); }
+
+    /* Dashboard Layout */
+    #app-view { display: none; min-height: 100vh; }
+    .topbar {
+      background: var(--dark);
+      color: #fff;
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar .brand { font-family: 'Playfair Display', serif; font-size: 1.35rem; }
+    .topbar .brand span { color: var(--gold); }
+    .topbar-actions { display: flex; align-items: center; gap: 12px; }
+    .btn-outline-light {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn-outline-light:hover { border-color: var(--gold); color: var(--gold); }
+
+    .container { max-width: 1200px; margin: auto; padding: 28px 20px 60px; }
+
+    /* Stats Cards */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+    .stat-card {
+      background: var(--surface);
+      padding: 22px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(200, 155, 60, 0.14);
+      color: var(--gold-dark);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+    }
+    .stat-card h3 { font-size: 1.7rem; color: var(--dark); line-height: 1.1; }
+    .stat-card p { font-size: 0.86rem; color: var(--muted); font-weight: 500; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 11px 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--dark);
+      color: var(--gold);
+      border-color: var(--dark);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .box {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+    .box h2 {
+      font-size: 1.18rem;
+      color: var(--dark);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Item List */
+    .item-card {
+      display: flex;
+      gap: 16px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 14px;
+      background: #fdfcfa;
+      align-items: center;
+    }
+    .item-card img {
+      width: 90px;
+      height: 76px;
+      object-fit: cover;
+      border-radius: 8px;
+      flex-shrink: 0;
+      background: #e5e7eb;
+    }
+    .item-info { flex: 1; min-width: 0; }
+    .item-info h4 { font-size: 1rem; color: var(--dark); margin-bottom: 2px; }
+    .item-info .meta { font-size: 0.84rem; color: var(--gold-dark); font-weight: 600; }
+    .item-info p { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
+
+    /* Table for Leads */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    th, td { text-align: left; padding: 14px 12px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    th { background: #faf7f2; color: var(--dark); font-weight: 700; font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.4px; }
+
+    .status-msg { margin-top: 12px; font-size: 0.88rem; font-weight: 600; }
+    .empty-state { text-align: center; padding: 36px 20px; color: var(--muted); font-size: 0.94rem; }
+
+    #img-preview {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 8px;
+      display: none;
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
 
-<div id="loginBox" class="box">
-  <h2>Owner Admin Login</h2>
-  <form id="loginForm">
-    <input type="email" id="email" placeholder="Admin Email" required />
-    <input type="password" id="password" placeholder="Password" required />
-    <button type="submit">Login</button>
-  </form>
-  <p id="loginError" style="color:red;"></p>
-</div>
-
-<div id="dashboard" style="display:none;">
-  <div class="box" style="display:flex; justify-content:space-between; align-items:center;">
-    <h2>Admin Dashboard</h2>
-    <button id="logoutBtn" style="width:auto; background:#dc2626;">Logout</button>
+  <!-- Login Screen -->
+  <div id="login-view">
+    <div class="login-card">
+      <div class="brand">Sri Sai <span>Interiors</span></div>
+      <p>Owner Admin Portal — Manage projects, reviews & customer leads</p>
+      <form id="login-form">
+        <div class="field">
+          <label for="email">Admin Email</label>
+          <input type="email" id="email" placeholder="admin@example.com" required />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-right-to-bracket"></i> Sign In</button>
+        <p id="login-error"></p>
+      </form>
+      <a href="index.html" class="back-link">← Back to Live Website</a>
+    </div>
   </div>
 
-  <!-- 1. Update Business Details & Offers -->
-  <div class="box">
-    <h3>1. Business Info & Latest Update</h3>
-    <form id="settingsForm">
-      <input type="text" id="setBizName" placeholder="Business Name" required />
-      <input type="text" id="setLocation" placeholder="Business Location / Address" required />
-      <input type="text" id="setPhone" placeholder="Phone Number" required />
-      <input type="text" id="setUpdate" placeholder="Latest Update / Offer Banner (Optional)" />
-      <button type="submit">Save Business Info</button>
-    </form>
+  <!-- Dashboard Screen -->
+  <div id="app-view">
+    <div class="topbar">
+      <div class="brand">Sri Sai <span>Admin</span></div>
+      <div class="topbar-actions">
+        <a href="index.html" target="_blank" class="btn-outline-light"><i class="fa-solid fa-globe"></i> View Site</a>
+        <button id="logout-btn" class="btn-outline-light"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- Summary Stats -->
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-couch"></i></div>
+          <div><h3 id="stat-products">0</h3><p>Live Projects</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-star"></i></div>
+          <div><h3 id="stat-reviews">0</h3><p>Customer Reviews</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
+          <div><h3 id="stat-enquiries">0</h3><p>Customer Leads</p></div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="products"><i class="fa-solid fa-images"></i> Projects / Products</button>
+        <button class="tab-btn" data-tab="leads"><i class="fa-solid fa-users"></i> Customer Leads</button>
+        <button class="tab-btn" data-tab="reviews"><i class="fa-solid fa-comment-dots"></i> Reviews</button>
+        <button class="tab-btn" data-tab="settings"><i class="fa-solid fa-gear"></i> Business Settings</button>
+      </div>
+
+      <!-- Tab 1: Products -->
+      <div id="tab-products" class="panel active">
+        <div class="grid-2">
+          <div class="box">
+            <h2><i class="fa-solid fa-plus-circle" style="color:var(--gold-dark)"></i> Add New Project</h2>
+            <form id="product-form">
+              <div class="field">
+                <label>Project Title</label>
+                <input type="text" id="p-title" placeholder="e.g., Luxury Modular Kitchen" required />
+              </div>
+              <div class="field">
+                <label>Category</label>
+                <select id="p-category">
+                  <option>Modular Kitchen</option>
+                  <option>Living Room</option>
+                  <option>Bedroom</option>
+                  <option>False Ceiling</option>
+                  <option>Full Home</option>
+                  <option>Construction</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Starting Price</label>
+                <input type="text" id="p-price" placeholder="e.g., ₹1,85,000 onwards" required />
+              </div>
+              <div class="field">
+                <label>Short Description</label>
+                <textarea id="p-desc" rows="3" placeholder="Materials, finish, features..." required></textarea>
+              </div>
+              <div class="field">
+                <label>Upload Project Photo</label>
+                <input type="file" id="p-image" accept="image/*" required />
+                <img id="img-preview" alt="Preview" />
+              </div>
+              <button type="submit" class="btn btn-primary" id="p-submit-btn"><i class="fa-solid fa-cloud-arrow-up"></i> Save Project</button>
+              <p id="p-status" class="status-msg"></p>
+            </form>
+          </div>
+
+          <div class="box">
+            <h2><i class="fa-solid fa-layer-group" style="color:var(--gold-dark)"></i> Published Projects</h2>
+            <div id="products-list"><div class="empty-state">Loading projects...</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Leads -->
+      <div id="tab-leads" class="panel">
+        <div class="box">
+          <h2><i class="fa-solid fa-address-book" style="color:var(--gold-dark)"></i> Customer Enquiries</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Mobile</th>
+                  <th>Requirement</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="leads-list">
+                <tr><td colspan="4" class="empty-state">Loading enquiries...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Reviews -->
+      <div id="tab-reviews" class="panel">
+        <div class="grid-2">
+          <div class="box">
+            <h2><i class="fa-solid fa-star" style="color:var(--gold-dark)"></i> Add Client Review</h2>
+            <form id="review-form">
+              <div class="field">
+                <label>Client Name</label>
+                <input type="text" id="r-name" placeholder="e.g., Srinivas Rao" required />
+              </div>
+              <div class="field">
+                <label>Project / City</label>
+                <input type="text" id="r-city" placeholder="e.g., 3BHK Homeowner" required />
+              </div>
+              <div class="field">
+                <label>Review Comment</label>
+                <textarea id="r-comment" rows="3" placeholder="What did the client say?" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Review</button>
+              <p id="r-status" class="status-msg"></p>
+            </form>
+          </div>
+
+          <div class="box">
+            <h2><i class="fa-solid fa-quote-left" style="color:var(--gold-dark)"></i> Published Reviews</h2>
+            <div id="reviews-list"><div class="empty-state">Loading reviews...</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Settings -->
+      <div id="tab-settings" class="panel">
+        <div class="box" style="max-width:560px">
+          <h2><i class="fa-solid fa-sliders" style="color:var(--gold-dark)"></i> Business Contact Settings</h2>
+          <form id="settings-form">
+            <div class="field">
+              <label>Office Location / Address</label>
+              <input type="text" id="s-location" placeholder="e.g., Kadapa, Andhra Pradesh" required />
+            </div>
+            <div class="field">
+              <label>Call / WhatsApp Number (with +91)</label>
+              <input type="text" id="s-phone" placeholder="e.g., +91 98765 43210" required />
+            </div>
+            <button type="submit" class="btn btn-dark"><i class="fa-solid fa-floppy-disk"></i> Update Settings</button>
+            <p id="s-status" class="status-msg"></p>
+          </form>
+        </div>
+      </div>
+
+    </div>
   </div>
 
-  <!-- 2. Add New Product with Cloudinary Photo -->
-  <div class="box">
-    <h3>2. Add New Product / Project</h3>
-    <form id="productForm">
-      <input type="text" id="prodTitle" placeholder="Product Name (e.g., Modular Kitchen)" required />
-      <select id="prodCategory">
-        <option>Modular Kitchen</option>
-        <option>Living Room</option>
-        <option>Bedroom Interior</option>
-        <option>Construction / Civil Work</option>
-      </select>
-      <input type="text" id="prodPrice" placeholder="Price (e.g., 1,50,000)" required />
-      <textarea id="prodDesc" placeholder="Short description"></textarea>
-      <input type="file" id="prodImage" accept="image/*" required />
-      <button type="submit" id="prodBtn">Upload & Save Product</button>
-    </form>
-    <h4>Existing Products</h4>
-    <div id="adminProducts"></div>
-  </div>
+  <script type="module">
+    import { auth, db, CLOUDINARY_CLOUD_NAME, CLOUDINARY_UPLOAD_PRESET } from "./firebase-config.js";
+    import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { collection, addDoc, getDocs, deleteDoc, doc, getDoc, setDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  <!-- 3. Add Customer Review -->
-  <div class="box">
-    <h3>3. Add Customer Review</h3>
-    <form id="reviewForm">
-      <input type="text" id="revName" placeholder="Customer Name" required />
-      <input type="number" id="revRating" min="1" max="5" value="5" required />
-      <textarea id="revComment" placeholder="Customer feedback" required></textarea>
-      <button type="submit">Add Review</button>
-    </form>
-  </div>
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
 
-  <!-- 4. Customer Leads Table -->
-  <div class="box">
-    <h3>4. Customer Enquiries / Leads</h3>
-    <table>
-      <thead><tr><th>Name</th><th>Phone</th><th>Requirement</th><th>Action</th></tr></thead>
-      <tbody id="leadsTable"></tbody>
-    </table>
-  </div>
-</div>
+    // Image preview
+    document.getElementById("p-image").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      const preview = document.getElementById("img-preview");
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+      } else {
+        preview.style.display = "none";
+      }
+    });
 
-<script type="module">
-  import { auth, db, CLOUDINARY_CLOUD_NAME, CLOUDINARY_UPLOAD_PRESET } from './firebase-config.js';
-  import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { collection, addDoc, getDocs, deleteDoc, doc, setDoc, getDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    // Auth State
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById("login-view").style.display = "none";
+        document.getElementById("app-view").style.display = "block";
+        loadAllData();
+      } else {
+        document.getElementById("login-view").style.display = "flex";
+        document.getElementById("app-view").style.display = "none";
+      }
+    });
 
-  // Auth State
-  onAuthStateChanged(auth, user => {
-    document.getElementById('loginBox').style.display = user ? 'none' : 'block';
-    document.getElementById('dashboard').style.display = user ? 'block' : 'none';
-    if (user) loadAllAdminData();
-  });
+    // Login
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("login-error");
+      errEl.textContent = "";
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("email").value.trim(),
+          document.getElementById("password").value
+        );
+      } catch (err) {
+        errEl.textContent = "Invalid email or password. Please try again.";
+      }
+    });
 
-  // Login & Logout
-  document.getElementById('loginForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    try {
-      await signInWithEmailAndPassword(auth, document.getElementById('email').value, document.getElementById('password').value);
-    } catch (err) {
-      document.getElementById('loginError').textContent = "Invalid email or password.";
+    // Logout
+    document.getElementById("logout-btn").addEventListener("click", () => signOut(auth));
+
+    // Load All Data
+    async function loadAllData() {
+      await Promise.all([loadProducts(), loadLeads(), loadReviews(), loadSettings()]);
     }
-  });
-  document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
 
-  // Upload to Cloudinary helper
-  async function uploadImageToCloudinary(file) {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
-    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
-      method: 'POST', body: formData
-    });
-    const data = await res.json();
-    return data.secure_url;
-  }
-
-  // Save Business Settings
-  document.getElementById('settingsForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    await setDoc(doc(db, "settings", "general"), {
-      name: document.getElementById('setBizName').value,
-      location: document.getElementById('setLocation').value,
-      phone: document.getElementById('setPhone').value,
-      updateBanner: document.getElementById('setUpdate').value
-    });
-    alert("Business details updated!");
-  });
-
-  // Add Product
-  document.getElementById('productForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const btn = document.getElementById('prodBtn');
-    btn.textContent = "Uploading image...";
-    const file = document.getElementById('prodImage').files[0];
-    const imageUrl = await uploadImageToCloudinary(file);
-    await addDoc(collection(db, "products"), {
-      title: document.getElementById('prodTitle').value,
-      category: document.getElementById('prodCategory').value,
-      price: document.getElementById('prodPrice').value,
-      description: document.getElementById('prodDesc').value,
-      imageUrl,
-      createdAt: serverTimestamp()
-    });
-    btn.textContent = "Upload & Save Product";
-    e.target.reset();
-    alert("Product added!");
-    loadProducts();
-  });
-
-  // Add Review
-  document.getElementById('reviewForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    await addDoc(collection(db, "reviews"), {
-      customerName: document.getElementById('revName').value,
-      rating: document.getElementById('revRating').value,
-      comment: document.getElementById('revComment').value,
-      createdAt: serverTimestamp()
-    });
-    e.target.reset();
-    alert("Review added!");
-  });
-
-  // Load All Admin Data
-  async function loadAllAdminData() {
-    const snap = await getDoc(doc(db, "settings", "general"));
-    if (snap.exists()) {
-      const d = snap.data();
-      document.getElementById('setBizName').value = d.name || "";
-      document.getElementById('setLocation').value = d.location || "";
-      document.getElementById('setPhone').value = d.phone || "";
-      document.getElementById('setUpdate').value = d.updateBanner || "";
+    // Products
+    async function loadProducts() {
+      const list = document.getElementById("products-list");
+      const snap = await getDocs(collection(db, "products"));
+      document.getElementById("stat-products").textContent = snap.size;
+      if (snap.empty) {
+        list.innerHTML = `<div class="empty-state">No projects added yet. Add your first project on the left!</div>`;
+        return;
+      }
+      list.innerHTML = "";
+      snap.forEach(d => {
+        const p = d.data();
+        const el = document.createElement("div");
+        el.className = "item-card";
+        el.innerHTML = `
+          <img src="${p.imageUrl}" alt="${p.title}">
+          <div class="item-info">
+            <h4>${p.title}</h4>
+            <div class="meta">${p.category} • ${p.price}</div>
+            <p>${p.description}</p>
+          </div>
+          <button class="btn btn-danger" data-id="${d.id}"><i class="fa-solid fa-trash"></i></button>
+        `;
+        el.querySelector("button").addEventListener("click", async () => {
+          if (confirm("Delete this project?")) {
+            await deleteDoc(doc(db, "products", d.id));
+            loadProducts();
+          }
+        });
+        list.appendChild(el);
+      });
     }
-    loadProducts();
-    loadLeads();
-  }
 
-  async function loadProducts() {
-    const snap = await getDocs(query(collection(db, "products"), orderBy("createdAt", "desc")));
-    const div = document.getElementById('adminProducts');
-    div.innerHTML = "";
-    snap.forEach(docSnap => {
-      const p = docSnap.data();
-      div.innerHTML += `<div class="item-row"><span>${p.title} - ₹${p.price}</span><button class="danger" onclick="deleteItem('products','${docSnap.id}')">Delete</button></div>`;
+    document.getElementById("product-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("p-submit-btn");
+      const status = document.getElementById("p-status");
+      const file = document.getElementById("p-image").files[0];
+      if (!file) return;
+
+      btn.disabled = true;
+      status.style.color = "#667085";
+      status.textContent = "Uploading image to Cloudinary...";
+
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+        if (!data.secure_url) throw new Error("Upload failed");
+
+        await addDoc(collection(db, "products"), {
+          title: document.getElementById("p-title").value.trim(),
+          category: document.getElementById("p-category").value,
+          price: document.getElementById("p-price").value.trim(),
+          description: document.getElementById("p-desc").value.trim(),
+          imageUrl: data.secure_url,
+          createdAt: serverTimestamp()
+        });
+
+        status.style.color = "#16a34a";
+        status.textContent = "Project published successfully!";
+        e.target.reset();
+        document.getElementById("img-preview").style.display = "none";
+        loadProducts();
+      } catch (err) {
+        status.style.color = "#dc2626";
+        status.textContent = "Error uploading project. Check Cloudinary settings.";
+      } finally {
+        btn.disabled = false;
+      }
     });
-  }
 
-  async function loadLeads() {
-    const snap = await getDocs(query(collection(db, "leads"), orderBy("createdAt", "desc")));
-    const tbody = document.getElementById('leadsTable');
-    tbody.innerHTML = "";
-    snap.forEach(docSnap => {
-      const l = docSnap.data();
-      tbody.innerHTML += `<tr><td>${l.name}</td><td>${l.phone}</td><td>${l.message}</td><td><button class="danger" onclick="deleteItem('leads','${docSnap.id}')">Delete</button></td></tr>`;
-    });
-  }
-
-  window.deleteItem = async (col, id) => {
-    if (confirm("Delete this item?")) {
-      await deleteDoc(doc(db, col, id));
-      if (col === 'products') loadProducts();
-      if (col === 'leads') loadLeads();
+    // Leads
+    async function loadLeads() {
+      const tbody = document.getElementById("leads-list");
+      const snap = await getDocs(collection(db, "enquiries"));
+      document.getElementById("stat-enquiries").textContent = snap.size;
+      if (snap.empty) {
+        tbody.innerHTML = `<tr><td colspan="4" class="empty-state">No enquiries yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = "";
+      snap.forEach(d => {
+        const l = d.data();
+        const digits = (l.phone || "").replace(/\D/g, "");
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${l.name}</strong></td>
+          <td>${l.phone}</td>
+          <td>${l.message}</td>
+          <td style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a class="btn-wa" href="https://wa.me/${digits.length === 10 ? '91' + digits : digits}" target="_blank"><i class="fa-brands fa-whatsapp"></i> Chat</a>
+            <button class="btn btn-danger" data-id="${d.id}"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        `;
+        tr.querySelector("button").addEventListener("click", async () => {
+          if (confirm("Delete this enquiry?")) {
+            await deleteDoc(doc(db, "enquiries", d.id));
+            loadLeads();
+          }
+        });
+        tbody.appendChild(tr);
+      });
     }
-  };
-</script>
+
+    // Reviews
+    async function loadReviews() {
+      const list = document.getElementById("reviews-list");
+      const snap = await getDocs(collection(db, "reviews"));
+      document.getElementById("stat-reviews").textContent = snap.size;
+      if (snap.empty) {
+        list.innerHTML = `<div class="empty-state">No reviews added yet.</div>`;
+        return;
+      }
+      list.innerHTML = "";
+      snap.forEach(d => {
+        const r = d.data();
+        const el = document.createElement("div");
+        el.className = "item-card";
+        el.innerHTML = `
+          <div class="item-info">
+            <h4>${r.name} <span class="meta">• ${r.city || 'Client'}</span></h4>
+            <p>"${r.comment}"</p>
+          </div>
+          <button class="btn btn-danger"><i class="fa-solid fa-trash"></i></button>
+        `;
+        el.querySelector("button").addEventListener("click", async () => {
+          if (confirm("Delete this review?")) {
+            await deleteDoc(doc(db, "reviews", d.id));
+            loadReviews();
+          }
+        });
+        list.appendChild(el);
+      });
+    }
+
+    document.getElementById("review-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("r-status");
+      await addDoc(collection(db, "reviews"), {
+        name: document.getElementById("r-name").value.trim(),
+        city: document.getElementById("r-city").value.trim(),
+        comment: document.getElementById("r-comment").value.trim(),
+        createdAt: serverTimestamp()
+      });
+      status.style.color = "#16a34a";
+      status.textContent = "Review added!";
+      e.target.reset();
+      loadReviews();
+    });
+
+    // Settings
+    async function loadSettings() {
+      const snap = await getDoc(doc(db, "settings", "business"));
+      if (snap.exists()) {
+        const s = snap.data();
+        document.getElementById("s-location").value = s.location || "";
+        document.getElementById("s-phone").value = s.phone || "";
+      }
+    }
+
+    document.getElementById("settings-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("s-status");
+      await setDoc(doc(db, "settings", "business"), {
+        location: document.getElementById("s-location").value.trim(),
+        phone: document.getElementById("s-phone").value.trim()
+      }, { merge: true });
+      status.style.color = "#16a34a";
+      status.textContent = "Business settings updated!";
+    });
+  </script>
 </body>
 </html>
